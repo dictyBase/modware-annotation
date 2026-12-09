@@ -65,11 +65,6 @@ const (
 				}
 		)
 	`
-	cvtID2LblQ = `
-		FOR cvt IN @@cvterm_collection
-			FILTER cvt._id == @id
-			RETURN cvt.label
-	`
 	// annExistQ matches the tag term by its cvterm _id, so two terms with the
 	// same label never count as a duplicate of each other.
 	annExistQ = `

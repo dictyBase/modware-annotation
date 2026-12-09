@@ -28,6 +28,49 @@ func assertTagIDs(assert *require.Assertions, docs []*model.AnnoDoc) {
 	}
 }
 
+func TestTagIDOnRepositoryWrites(t *testing.T) {
+	t.Parallel()
+	assert, anrepo := setUpTagLookup(t)
+	defer tearDown(anrepo)
+	arepo, ok := anrepo.(*arangorepository)
+	assert.True(ok, "expect the arangodb repository implementation")
+
+	var rank0 *model.AnnoDoc
+	for rank, form := range []string{
+		"TGLK:0000001", "TGLK_0000001", "alpha", "alpha alias",
+	} {
+		m, err := anrepo.AddAnnotation(newTagLookupAnno(form, int64(rank)))
+		assert.NoErrorf(err, "create with tag form %s", form)
+		assert.Equal("alpha", m.Tag)
+		assert.Equalf("TGLK_0000001", m.TagID, "tag form %s", form)
+		if rank == 0 {
+			rank0 = m
+		}
+	}
+
+	edited, err := anrepo.EditAnnotation(&annotation.TaggedAnnotationUpdate{
+		Data: &annotation.TaggedAnnotationUpdate_Data{
+			Id: rank0.Key,
+			Attributes: &annotation.TaggedAnnotationUpdateAttributes{
+				Value:         "changed",
+				EditableValue: "changed",
+				CreatedBy:     "curator@example.org",
+			},
+		},
+	})
+	assert.NoError(err)
+	assert.Equal("alpha", edited.Tag)
+	assert.Equal("TGLK_0000001", edited.TagID)
+
+	for _, key := range []string{rank0.Key, edited.Key} {
+		var raw map[string]any
+		_, err := arepo.anno.annot.ReadDocument(context.Background(), key, &raw)
+		assert.NoError(err)
+		assert.Equal(tagLookupEntry, raw["entry_id"])
+		assert.NotContains(raw, "tag_id", "expect no stored term id")
+	}
+}
+
 func TestTagIDOnRepositoryReads(t *testing.T) {
 	t.Parallel()
 	assert, anrepo := setUpTagLookup(t)
