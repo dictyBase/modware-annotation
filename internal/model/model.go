@@ -40,6 +40,7 @@ type AnnoDoc struct {
 	Ontology      string    `json:"ontology,omitempty"`
 	Tag           string    `json:"tag,omitempty"`
 	CvtID         string    `json:"cvtid,omitempty"`
+	TagID         string    `json:"tag_id,omitempty"`
 	NotFound      bool
 }
 

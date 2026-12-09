@@ -17,6 +17,7 @@ const (
 		            LIMIT @limit
 		            RETURN MERGE(entry, { 
 				tag: row.cvterm.label,
+				tag_id: row.cvterm.id,
 				ontology: row.cv.metadata.namespace
 			    })
 	`
@@ -37,7 +38,8 @@ const (
 			    FILTER cvt.deprecated == false
 		            LIMIT @limit
 		            RETURN MERGE(entry, { 
-				tag: cvt.label, 
+				tag: cvt.label,
+				tag_id: cvt.id,
 				ontology: cv.metadata.namespace
 			    })
 	`
@@ -58,7 +60,8 @@ const (
 			    %s
 		            LIMIT @limit
 		            RETURN MERGE(entry, { 
-				tag: cvt.label, 
+				tag: cvt.label,
+				tag_id: cvt.id,
 				ontology: cv.metadata.namespace
 			    })
 	`
@@ -81,6 +84,7 @@ const (
 		            LIMIT @limit
 		            RETURN MERGE(entry, { 
 				tag: row.cvterm.label,
+				tag_id: row.cvterm.id,
 				ontology: row.cv.metadata.namespace
 			    })
 	`
@@ -102,7 +106,8 @@ const (
 			    FILTER cvt.deprecated == false
 		            LIMIT @limit
 		            RETURN MERGE(entry, { 
-				tag: cvt.label, 
+				tag: cvt.label,
+				tag_id: cvt.id,
 				ontology: cv.metadata.namespace
 			    })
 	`
@@ -125,7 +130,8 @@ const (
 			    %s
 		            LIMIT @limit
 		            RETURN MERGE(entry, { 
-				tag: cvt.label, 
+				tag: cvt.label,
+				tag_id: cvt.id,
 				ontology: cv.metadata.namespace
 			    })
 	`
