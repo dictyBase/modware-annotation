@@ -161,7 +161,7 @@ const (
 								FILTER cvt.graph_id == cv._id
 								RETURN MERGE(
 									ann,
-									{ tag: cvt.label, ontology: cv.metadata.namespace }
+									{ tag: cvt.label, tag_id: cvt.id, ontology: cv.metadata.namespace }
 								)
 			)
 			FILTER ag.group ANY IN filterannos
@@ -186,7 +186,7 @@ const (
 								FILTER cvt.graph_id == cv._id
 								RETURN MERGE(
 									ann,
-									{ tag: cvt.label, ontology: cv.metadata.namespace }
+									{ tag: cvt.label, tag_id: cvt.id, ontology: cv.metadata.namespace }
 								)
 			)
 			SORT ag.created_at DESC
@@ -209,7 +209,7 @@ const (
 								FILTER cvt.graph_id == cv._id
 								RETURN MERGE(
 									ann,
-									{ tag: cvt.label, ontology: cv.metadata.namespace }
+									{ tag: cvt.label, tag_id: cvt.id, ontology: cv.metadata.namespace }
 								)
 			)
 			FILTER ag.created_at <= DATE_ISO8601(%d)
@@ -258,7 +258,7 @@ const (
 					LIMIT 1
 					RETURN MERGE(
 						ann,
-						{ ontology: cv.metadata.namespace, tag: v.label, cvtid: v._id}
+						{ ontology: cv.metadata.namespace, tag: v.label, tag_id: v.id, cvtid: v._id}
 					)
 	`
 	annGetByEntryQ = `
@@ -273,7 +273,7 @@ const (
 					FILTER cv.metadata.namespace == '%s'
 					SORT ann.version DESC
 					LIMIT 1
-					RETURN MERGE(ann, { ontology: cv.metadata.namespace, tag: v.label })
+					RETURN MERGE(ann, { ontology: cv.metadata.namespace, tag: v.label, tag_id: v.id })
 	`
 	orgGetByNameQ = `
 		FOR org IN @@collection
@@ -302,7 +302,7 @@ const (
                               FILTER cvt.graph_id == cv._id
                               RETURN MERGE(
                                   ann,
-                                  { tag: cvt.label, ontology: cv.metadata.namespace }
+                                  { tag: cvt.label, tag_id: cvt.id, ontology: cv.metadata.namespace }
                               )
           )
           FILTER ag.group ANY IN filterannos
