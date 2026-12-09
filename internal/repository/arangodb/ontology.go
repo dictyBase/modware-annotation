@@ -156,32 +156,16 @@ func (ar *arangorepository) GetAnnotationTag(
 	return E.UnwrapError(tagResult)
 }
 
-func (ar *arangorepository) termID(onto, term string) (string, error) {
+// activeTerm resolves term in onto to one active term. One query gives the
+// cvterm _id (Key), the label (Name), and the term id (ID) of the term.
+func (ar *arangorepository) activeTerm(
+	onto, term string,
+) (resolvedTag, error) {
 	ctx := context.Background()
-	termIDResult := F.Pipe1(
-		ar.lookupTermID(ctx, onto, term),
-		ioeutils.ToEither[error, string],
+	result := F.Pipe1(
+		ar.resolveTag(ctx, onto, term, activeTermsOnly),
+		ioeutils.ToEither[error, resolvedTag],
 	)
 
-	return E.UnwrapError(termIDResult)
-}
-
-func (ar *arangorepository) termName(tid string) (string, error) {
-	var name string
-	cvtr, err := ar.database.GetRow(cvtID2LblQ, map[string]any{
-		cvtermCollectionBind: ar.onto.Term.Name(),
-		"id":                 tid,
-	})
-	if err != nil {
-		return name,
-			fmt.Errorf("error in running tag retrieving query %s", err)
-	}
-	if cvtr.IsEmpty() {
-		return name, fmt.Errorf("cvterm id %s does not exist", tid)
-	}
-	if err := cvtr.Read(&name); err != nil {
-		return name, fmt.Errorf("error in retrieving tag %s", err)
-	}
-
-	return name, nil
+	return E.UnwrapError(result)
 }

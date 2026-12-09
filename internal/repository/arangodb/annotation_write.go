@@ -19,26 +19,20 @@ func (ar *arangorepository) AddAnnotation(na *annotation.NewTaggedAnnotation) (*
 		return mann, errors.New("expect annotation attributes")
 	}
 	attr := na.Data.Attributes
-	// check if the tag and ontology exist
-	cvtid, err := ar.termID(attr.Ontology, attr.Tag)
-	if err != nil {
-		return mann, err
-	}
-	// get the tag from database
-	tag, err := ar.termName(cvtid)
+	// resolve the tag to one active term of the ontology
+	term, err := ar.activeTerm(attr.Ontology, attr.Tag)
 	if err != nil {
 		return mann, err
 	}
 	// check if the annotation exist
-	if err := ar.existAnno(attr, cvtid); err != nil {
+	if err := ar.existAnno(attr, term.Key); err != nil {
 		return mann, err
 	}
 
 	return ar.createAnno(
 		&createParams{
 			attr: attr,
-			id:   cvtid,
-			tag:  tag,
+			term: term,
 		},
 	)
 }
@@ -105,6 +99,7 @@ func (ar *arangorepository) EditAnnotation(uat *annotation.TaggedAnnotationUpdat
 	}
 	umd.Ontology = mann.Ontology
 	umd.Tag = mann.Tag
+	umd.TagID = mann.TagID
 
 	return umd, nil
 }
@@ -213,7 +208,7 @@ func (ar *arangorepository) createAnno(params *createParams) (*model.AnnoDoc, er
 			"entry_id":            attr.EntryId,
 			"rank":                attr.Rank,
 			"value":               attr.Value,
-			"to":                  params.id,
+			"to":                  params.term.Key,
 			"version":             1,
 		})
 	if err != nil {
@@ -225,7 +220,8 @@ func (ar *arangorepository) createAnno(params *createParams) (*model.AnnoDoc, er
 	if err := rins.Read(mann); err != nil {
 		return mann, fmt.Errorf("error in reading to struct %s", err)
 	}
-	mann.Tag = params.tag
+	mann.Tag = params.term.Name
+	mann.TagID = params.term.ID
 	mann.Ontology = attr.Ontology
 
 	return mann, nil

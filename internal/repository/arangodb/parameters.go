@@ -4,8 +4,7 @@ import "github.com/dictyBase/go-genproto/dictybaseapis/annotation"
 
 type createParams struct {
 	attr *annotation.NewTaggedAnnotationAttributes
-	id   string
-	tag  string
+	term resolvedTag
 }
 
 // OrganismCollectionParams are the arangodb collections required for storing

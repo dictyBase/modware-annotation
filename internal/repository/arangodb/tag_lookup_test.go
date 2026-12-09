@@ -174,9 +174,11 @@ func TestLookupTermIDWithContext(t *testing.T) {
 		arepo.lookupTermID(ctx, tagLookupOntology, "TGLK:0000001"),
 	)
 	assert.NoError(err)
-	label, err := arepo.termName(key)
+	alpha, err := arepo.activeTerm(tagLookupOntology, "alpha")
 	assert.NoError(err)
-	assert.Equal("alpha", label, "expect the cvterm _id of the term")
+	assert.Equal(alpha.Key, key, "expect the cvterm _id of the term")
+	assert.Equal("alpha", alpha.Name)
+	assert.Equal("TGLK_0000001", alpha.ID)
 
 	_, err = forceTermID(
 		arepo.lookupTermID(ctx, tagLookupOntology, "shared synonym"),

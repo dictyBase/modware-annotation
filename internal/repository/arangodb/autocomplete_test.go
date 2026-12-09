@@ -848,11 +848,11 @@ func TestAutocompleteAnnotationExplainAndLatency(t *testing.T) {
 	require.True(t, isArangoRepo, "expect the concrete arangodb repository")
 
 	ctx := context.Background()
-	synonymID, err := ar.termID(dictyAnnotationOntology, fieldSynonym)
+	synonymTerm, err := ar.activeTerm(dictyAnnotationOntology, fieldSynonym)
 	assert.NoError(err)
-	genotypeID, err := ar.termID(dictyAnnotationOntology, fieldGenotype)
+	genotypeTerm, err := ar.activeTerm(dictyAnnotationOntology, fieldGenotype)
 	assert.NoError(err)
-	addAutocompleteLatencyFixture(t, ar, synonymID, genotypeID)
+	addAutocompleteLatencyFixture(t, ar, synonymTerm.Key, genotypeTerm.Key)
 	waitForSuggestions(t, repo, "gammas", defaultAutocompleteLimit, oneSuggestion)
 
 	statement := buildAutocompleteQuery()
@@ -861,8 +861,8 @@ func TestAutocompleteAnnotationExplainAndLatency(t *testing.T) {
 		"th":                autocompleteNgramThreshold,
 		"limit":             defaultAutocompleteLimit,
 		"anno_cvterm_graph": getCollectionParams().AnnoTagGraph,
-		bindSynonymTermID:   synonymID,
-		bindGenotypeTermID:  genotypeID,
+		bindSynonymTermID:   synonymTerm.Key,
+		bindGenotypeTermID:  genotypeTerm.Key,
 	}
 
 	dbh := repo.Dbh().Handler()
@@ -899,7 +899,7 @@ func TestAutocompleteAnnotationExplainAndLatency(t *testing.T) {
 		"q":                 autocompleteControlValue,
 		"limit":             bindParams["limit"],
 		"anno_cvterm_graph": bindParams["anno_cvterm_graph"],
-		bindSynonymTermID:   synonymID,
+		bindSynonymTermID:   synonymTerm.Key,
 	}
 
 	timings, rows := measureStatementLatency[suggestionRow](

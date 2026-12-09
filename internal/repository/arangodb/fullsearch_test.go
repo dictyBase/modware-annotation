@@ -1194,14 +1194,16 @@ func TestSearchAnnotationExplainAndLatency(t *testing.T) {
 
 	seedFullSearchOntologies(t, repo)
 
-	synonymID, err := ar.termID(dictyAnnotationOntology, fieldSynonym)
+	synonymTerm, err := ar.activeTerm(dictyAnnotationOntology, fieldSynonym)
 	assert.NoError(err)
-	genotypeID, err := ar.termID(dictyAnnotationOntology, fieldGenotype)
+	genotypeTerm, err := ar.activeTerm(dictyAnnotationOntology, fieldGenotype)
 	assert.NoError(err)
-	noteID, err := ar.termID(dictyAnnotationOntology, tagPublicNote)
+	noteTerm, err := ar.activeTerm(dictyAnnotationOntology, tagPublicNote)
 	assert.NoError(err)
 
-	addFullSearchLatencyFixture(t, ar, synonymID, genotypeID, noteID)
+	addFullSearchLatencyFixture(
+		t, ar, synonymTerm.Key, genotypeTerm.Key, noteTerm.Key,
+	)
 	waitForFullSearchResults(
 		t,
 		repo,
@@ -1257,7 +1259,7 @@ func TestSearchAnnotationExplainAndLatency(t *testing.T) {
 		"q":                 fullSearchControlValue,
 		"limit":             bindParams["limit"],
 		"anno_cvterm_graph": bindParams["anno_cvterm_graph"],
-		bindSynonymTermID:   synonymID,
+		bindSynonymTermID:   synonymTerm.Key,
 	}
 
 	fullTimings, fullRows := measureStatementLatency[fullSearchRow](
