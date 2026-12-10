@@ -218,6 +218,7 @@ func getAnnoAttributes(
 		IsObsolete:    annom.IsObsolete,
 		Tag:           annom.Tag,
 		Ontology:      annom.Ontology,
+		TagId:         annom.TagID,
 	}
 }
 
