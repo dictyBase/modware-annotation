@@ -8,7 +8,7 @@ require (
 	github.com/dictyBase/aphgrpc v1.4.2
 	github.com/dictyBase/arangomanager v0.8.0
 	github.com/dictyBase/fp-go-loom v0.10.0
-	github.com/dictyBase/go-genproto v0.0.0-20261209152256-ec62a3839c0f
+	github.com/dictyBase/go-genproto v0.0.0-20261210153546-d47c25760f32
 	github.com/dictyBase/go-obograph v1.6.1
 	github.com/go-playground/validator/v10 v10.30.6
 	github.com/grpc-ecosystem/go-grpc-middleware v1.4.0
