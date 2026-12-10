@@ -20,6 +20,9 @@ linters:
       rules:
         - name: var-naming
           arguments: [["ID"]]
+  exclusions:
+    # gen_lens.go files carry the "Code generated ... DO NOT EDIT." marker.
+    generated: lax
   # inverted configuration with `enable-all` and `disable` is not scalable during updates of golangci-lint
   disable-all: true
   enable:
