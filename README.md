@@ -140,6 +140,7 @@ modware-annotation load-ontologies \
 | Create annotation | `AnnotationService.Create` | `TaggedAnnotation` |
 | Update annotation | `AnnotationService.Update` | `TaggedAnnotation` |
 | Delete annotation | `AnnotationService.Delete` | `TaggedAnnotation` |
+| Create phenotype | `AnnotationService.CreatePhenotype` | `TaggedAnnotationGroup` (JSON) |
 
 ### Feature Annotations
 
@@ -166,6 +167,7 @@ Full protobuf definitions: [dictybaseapis/annotation.proto](https://github.com/d
 | `UpdateAnnotation` | `TaggedAnnotationUpdate` | `TaggedAnnotation` | Update an existing annotation |
 | `DeleteAnnotation` | `DeleteAnnotationRequest` | `Empty` | Delete an annotation |
 | `CreateAnnotationGroup` | `AnnotationIdList` | `TaggedAnnotationGroup` | Create a group from multiple annotations |
+| `CreatePhenotype` | `NewPhenotype` | `TaggedAnnotationGroup` | Add a phenotype to a strain as one group (see [Create a Phenotype](#create-a-phenotype)) |
 | `GetAnnotationGroup` | `GroupEntryId` | `TaggedAnnotationGroup` | Retrieve an annotation group by ID |
 | `AddToAnnotationGroup` | `AnnotationGroupId` | `TaggedAnnotationGroup` | Add annotations to an existing group |
 | `DeleteAnnotationGroup` | `GroupEntryId` | `Empty` | Delete an annotation group |
@@ -349,6 +351,52 @@ resp, err := annoClient.CreateAnnotation(ctx, &annotation.NewTaggedAnnotation{
     },
 })
 // resp.Data.Id — auto-generated annotation ID
+```
+
+### Create a Phenotype
+
+`CreatePhenotype` adds one phenotype to a strain in one call.
+The service selects the rank and makes one annotation group for all the members.
+The client does not send a rank.
+
+| Field | Required | Rule | Stored as |
+|---|---|---|---|
+| `entry_id` | Yes | `^DBS[0-9]+$` | The `entry_id` of each member |
+| `phenotype` | Yes | `^DDPHENO_[0-9]{7}$` | A `Dicty Phenotypes` annotation with the value `novalue` |
+| `pubmed_id` | Yes | `^[0-9]+$` | A `pubmed id` annotation |
+| `environment` | No | `^DDENVIR_[0-9]{7}$` | A `Dicty Environment` annotation with the value `novalue` |
+| `assay` | No | `^DDASSAY_[0-9]{7}$` | A `Dictyostelium Assay` annotation with the value `novalue` |
+| `note` | No | The service trims whitespace and skips an empty note. | A `public note` annotation |
+| `created_by` | Yes | A valid email | The `created_by` of each member |
+
+The service rejects a second active phenotype with the same `entry_id`, `phenotype`, and `pubmed_id`.
+After the commit, the service publishes the new `TaggedAnnotationGroup` as JSON on `AnnotationService.CreatePhenotype`.
+To get a term ID from a label, call `GetAnnotationTag`.
+Make sure that `is_obsolete` in the response is false.
+
+| Condition | gRPC code |
+|---|---|
+| The request fails a field rule. | `INVALID_ARGUMENT` |
+| A term is unknown or obsolete. | `NOT_FOUND` |
+| The phenotype already exists. | `ALREADY_EXISTS` |
+| Another fault occurs. | `INTERNAL` |
+
+```go
+grp, err := annoClient.CreatePhenotype(ctx, &annotation.NewPhenotype{
+    Data: &annotation.NewPhenotype_Data{
+        Type: "phenotype",
+        Attributes: &annotation.NewPhenotypeAttributes{
+            EntryId:     "DBS0235507",
+            Phenotype:   "DDPHENO_0001192",
+            PubmedId:    "17659086",
+            Environment: "DDENVIR_0000016",
+            Note:        "only during starvation",
+            CreatedBy:   "curator@dictybase.org",
+        },
+    },
+})
+// grp.GroupId — the new annotation group
+// grp.Data — one item for each member, all with the same rank
 ```
 
 ### Tag Lookup
