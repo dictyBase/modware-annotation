@@ -30,6 +30,14 @@ func (mtm *MockTaggedMessage) Publish(
 	return nil
 }
 
+// PublishGroup implements the message.Publisher interface as a no-op.
+func (mtm *MockTaggedMessage) PublishGroup(
+	_ string,
+	_ *annotation.TaggedAnnotationGroup,
+) error {
+	return nil
+}
+
 // Close implements the message.Publisher interface as a no-op.
 func (mtm *MockTaggedMessage) Close() error {
 	return nil
