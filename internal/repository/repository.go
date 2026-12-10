@@ -159,6 +159,13 @@ type TaggedAnnotationRepository interface {
 		ctx context.Context,
 		params *PhenotypeSearchQuery,
 	) IOE.IOEither[error, []*PhenotypeSearchResult]
+	// CreatePhenotype writes one phenotype of a strain as one annotation
+	// group. The repository selects the rank. A duplicate gives
+	// PhenotypeExistsError.
+	CreatePhenotype(
+		ctx context.Context,
+		params CreatePhenotypeParams,
+	) IOE.IOEither[error, *model.AnnoGroup]
 	Dbh() *manager.Database
 	LoadOboJSON(r io.Reader) (*storage.UploadInformation, error)
 }
