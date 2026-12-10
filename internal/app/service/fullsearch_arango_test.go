@@ -153,6 +153,7 @@ func fullSearchEndToEndSetup(
 			aphgrpc.TopicsOption(map[string]string{
 				"annotationCreate": "annotation_create_test",
 				"annotationUpdate": "annotation_update_test",
+				"phenotypeCreate":  "phenotype_create_test",
 			}),
 		},
 		Group: "annotation_group_test",

@@ -10,6 +10,8 @@ import (
 type Publisher interface {
 	// Publis publishes the annotation object using the given subject
 	Publish(subject string, ann *annotation.TaggedAnnotation) error
+	// PublishGroup publishes an annotation group using the given subject.
+	PublishGroup(subject string, grp *annotation.TaggedAnnotationGroup) error
 	// Close closes the connection to the underlying messaging server
 	Close() error
 }

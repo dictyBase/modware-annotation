@@ -141,6 +141,7 @@ func getGrpcOpt() []aphgrpc.Option {
 			"annotationCreate": "AnnotationService.Create",
 			"annotationDelete": "AnnotationService.Delete",
 			"annotationUpdate": "AnnotationService.Update",
+			"phenotypeCreate":  "AnnotationService.CreatePhenotype",
 		}),
 	}
 }
