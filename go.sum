@@ -36,8 +36,8 @@ github.com/dictyBase/arangomanager v0.8.0 h1:wXWmq7QYBn37eGs0nELPxqccMbTvx9G99k/
 github.com/dictyBase/arangomanager v0.8.0/go.mod h1:Fm3AuYBeMccsYcu8M6iq2a96XlPIe4Y55x95TAWmGs4=
 github.com/dictyBase/fp-go-loom v0.10.0 h1:A01011NmPUE20ogjNU0BCsCsTcdCmQPSQObriqgzCCM=
 github.com/dictyBase/fp-go-loom v0.10.0/go.mod h1:ahkSc5GGtpyv9eQ8zh1QR4R8mh+uSvUQWewhAh24RLU=
-github.com/dictyBase/go-genproto v0.0.0-20261209152256-ec62a3839c0f h1:o8NP6SocmV7lO6Zg/TBbysqyUIthP6sq1wZ3/KegegE=
-github.com/dictyBase/go-genproto v0.0.0-20261209152256-ec62a3839c0f/go.mod h1:qMPBZmI4dJripp1JVPHz0L9MPgxHe6NH/3o/FgvqGXQ=
+github.com/dictyBase/go-genproto v0.0.0-20261210153546-d47c25760f32 h1:Uy46gnmhZan2TNVHLY8lFkEQhcSv3DA0rv9wErssm6w=
+github.com/dictyBase/go-genproto v0.0.0-20261210153546-d47c25760f32/go.mod h1:qMPBZmI4dJripp1JVPHz0L9MPgxHe6NH/3o/FgvqGXQ=
 github.com/dictyBase/go-obograph v1.6.1 h1:2qWF1OPVUAV20OeCZxi6bEQyMFzKdV7DNzmG7qT9otE=
 github.com/dictyBase/go-obograph v1.6.1/go.mod h1:GJjVU6iquV7OUsMLAZFFqI64gN+GyXOfdnOWdR/Bj4A=
 github.com/emirpasic/gods v1.18.1 h1:FXtiHYKDGKCW2KzwZKx0iC0PQmdlorYgdFG9jPXJ1Bc=
