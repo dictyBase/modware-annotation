@@ -298,23 +298,24 @@ func (ar *arangorepository) writeAndCommitPhenotype(
 }
 
 // rejectDuplicatePhenotype fails with PhenotypeExistsError when the strain
-// already has the phenotype with the same PubMed ID.
+// already has an active phenotype with the same term, PubMed ID, environment,
+// and assay.
 func (ar *arangorepository) rejectDuplicatePhenotype(
 	s phenotypeState,
 ) IOE.IOEither[error, int] {
 	txCtx := phenotypeStateL.txCtx.Get(s)
 	params := phenotypeStateL.params.Get(s)
-	entryID := phenotypeParamsL.EntryID.Get(params)
-	phenotype := phenotypeParamsL.Phenotype.Get(params)
-	pubmedID := phenotypeParamsL.PubmedID.Get(params)
-	exists := repository.NewPhenotypeExistsError(entryID, phenotype, pubmedID)
+	exists := repository.NewPhenotypeExistsError(params)
 	binds := map[string]any{
-		"@anno_collection":    ar.anno.annot.Name(),
-		"@anno_cv_collection": ar.anno.term.Name(),
-		"entry_id":            entryID,
-		"members":             phenotypeStateL.members.Get(s),
-		"phenotype_ontology":  phenotypeOntology,
-		"reference_tag":       tagPubmedID,
+		"@anno_collection":     ar.anno.annot.Name(),
+		"@anno_cv_collection":  ar.anno.term.Name(),
+		"@cv_collection":       ar.onto.Cv.Name(),
+		"entry_id":             phenotypeParamsL.EntryID.Get(params),
+		"members":              phenotypeStateL.members.Get(s),
+		"phenotype_ontology":   phenotypeOntology,
+		"environment_ontology": environmentOntology,
+		"assay_ontology":       assayOntology,
+		"reference_tag":        tagPubmedID,
 	}
 
 	return F.Pipe3(

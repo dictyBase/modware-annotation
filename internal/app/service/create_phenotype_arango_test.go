@@ -73,9 +73,24 @@ func TestCreatePhenotypeEndToEnd(t *testing.T) {
 
 	_, err = client.CreatePhenotype(ctx, req)
 	assert.Equal(codes.AlreadyExists, status.Code(err), "%v", err)
+	assert.Contains(status.Convert(err).Message(), "DDENVIR_0000016")
+	assert.Contains(status.Convert(err).Message(), "DDASSAY_0000047")
+
+	diffNoteReq := validNewPhenotype()
+	diffNoteReq.Data.Attributes.Phenotype = tag.Id
+	diffNoteReq.Data.Attributes.Note = "different note only"
+	_, err = client.CreatePhenotype(ctx, diffNoteReq)
+	assert.Equal(codes.AlreadyExists, status.Code(err), "%v", err)
+
+	noEnvReq := validNewPhenotype()
+	noEnvReq.Data.Attributes.Phenotype = tag.Id
+	noEnvReq.Data.Attributes.Environment = ""
+	noEnvGrp, err := client.CreatePhenotype(ctx, noEnvReq)
+	assert.NoError(err)
+	assert.Equal(rank+1, noEnvGrp.Data[0].Attributes.Rank)
 
 	req.Data.Attributes.PubmedId = "20097741"
 	next, err := client.CreatePhenotype(ctx, req)
 	assert.NoError(err)
-	assert.Equal(rank+1, next.Data[0].Attributes.Rank)
+	assert.Equal(rank+2, next.Data[0].Attributes.Rank)
 }
