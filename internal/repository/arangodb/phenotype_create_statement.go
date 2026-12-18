@@ -3,11 +3,25 @@ package arangodb
 const (
 	// phenotypeDuplicateQ counts the active phenotype annotations of
 	// @entry_id that share a rank with an active pubmed id annotation of the
-	// same value. The phenotype member and the reference member come from
-	// @members.
+	// same value and have the exact same active environment and assay terms.
+	// An empty environment or assay matches only an empty one.
 	phenotypeDuplicateQ = `
+		LET env_graphs = (
+			FOR cv IN @@cv_collection
+				FILTER cv.metadata.namespace == @environment_ontology
+				RETURN cv._id
+		)
+		LET assay_graphs = (
+			FOR cv IN @@cv_collection
+				FILTER cv.metadata.namespace == @assay_ontology
+				RETURN cv._id
+		)
 		LET pheno = FIRST(@members[* FILTER CURRENT.ontology == @phenotype_ontology])
 		LET ref = FIRST(@members[* FILTER CURRENT.tag == @reference_tag])
+		LET env = FIRST(@members[* FILTER CURRENT.ontology == @environment_ontology])
+		LET assay = FIRST(@members[* FILTER CURRENT.ontology == @assay_ontology])
+		LET want_envs = env == null ? [] : [env.cvtid]
+		LET want_assays = assay == null ? [] : [assay.cvtid]
 		LET dups = (
 			FOR ann IN @@anno_collection
 				FILTER ann.entry_id == @entry_id
@@ -23,6 +37,21 @@ const (
 						FOR re IN @@anno_cv_collection
 							FILTER re._from == rann._id
 							FILTER re._to == ref.cvtid
+							LET rank_terms = (
+								FOR mann IN @@anno_collection
+									FILTER mann.entry_id == @entry_id
+									FILTER mann.rank == ann.rank
+									FILTER mann.is_obsolete == false
+									FOR me IN @@anno_cv_collection
+										FILTER me._from == mann._id
+										LET gid = DOCUMENT(me._to).graph_id
+										FILTER gid IN env_graphs OR gid IN assay_graphs
+										RETURN { tid: me._to, gid: gid }
+							)
+							LET rank_envs = UNIQUE(rank_terms[* FILTER CURRENT.gid IN env_graphs].tid)
+							LET rank_assays = UNIQUE(rank_terms[* FILTER CURRENT.gid IN assay_graphs].tid)
+							FILTER rank_envs == want_envs
+							FILTER rank_assays == want_assays
 							LIMIT 1
 							RETURN 1
 		)

@@ -24,7 +24,9 @@ const (
 	phenoPubmed    = "17659086"
 	phenoPubmedNew = "20097741"
 	phenoEnvTerm   = "DDENVIR_0000016"
+	phenoEnvTerm2  = "DDENVIR_0000026"
 	phenoAssayTerm = "DDASSAY_0000047"
+	phenoAssay2    = "DDASSAY_0000030"
 	phenoCurator   = "curator@dictybase.org"
 )
 
@@ -46,9 +48,14 @@ func setUpCreatePhenotype(
 	_, err = repo.LoadOboJSON(fh)
 	assert.NoError(err)
 	addPhenotypeTerm(t, repo, "Dicty Environment", phenoEnvTerm, "on non-nutrient agar")
+	addPhenotypeTerm(t, repo, "Dicty Environment", phenoEnvTerm2, "in shaken suspension")
 	addPhenotypeTerm(
 		t, repo, "Dictyostelium Assay", phenoAssayTerm,
 		"high throughput bright field microscopy",
+	)
+	addPhenotypeTerm(
+		t, repo, "Dictyostelium Assay", phenoAssay2,
+		"western blot",
 	)
 
 	return assert, repo
@@ -341,6 +348,77 @@ func TestCreatePhenotypeDuplicate(t *testing.T) {
 	assert.Equal(int64(1), groupRank(t, again))
 	_, err = createPhenotype(ctx, repo, phenotypeParams(phenoEntry, phenoTerm, phenoPubmedNew))
 	assert.True(repository.IsPhenotypeExists(err), "the edit holds the new key")
+}
+
+func TestCreatePhenotypeDuplicateIncludesEnvironmentAndAssay(t *testing.T) {
+	t.Parallel()
+	assert, repo := setUpCreatePhenotype(t)
+	ctx := context.Background()
+
+	// Row 1 with environment and assay; row 2 with empty environment (cpnC- case).
+	withEnv := fullPhenotypeParams(phenoEntry, "SibA expression in vegetative stage")
+	first, err := createPhenotype(ctx, repo, withEnv)
+	assert.NoError(err)
+	assert.Equal(int64(0), groupRank(t, first))
+
+	noEnv := F.Pipe2(
+		phenotypeParams(phenoEntry, phenoTerm, phenoPubmed),
+		phenotypeParamsL.Assay.Set(phenoAssayTerm),
+		phenotypeParamsL.Note.Set("RegA levels in vegetative cells"),
+	)
+	second, err := createPhenotype(ctx, repo, noEnv)
+	assert.NoError(err, "empty environment must not collide with populated environment")
+	assert.Equal(int64(1), groupRank(t, second))
+
+	// Different environment succeeds.
+	otherEnv := F.Pipe1(withEnv, phenotypeParamsL.Environment.Set(phenoEnvTerm2))
+	third, err := createPhenotype(ctx, repo, otherEnv)
+	assert.NoError(err, "different environment must succeed")
+	assert.Equal(int64(2), groupRank(t, third))
+
+	// Different assay succeeds.
+	otherAssay := F.Pipe1(withEnv, phenotypeParamsL.Assay.Set(phenoAssay2))
+	fourth, err := createPhenotype(ctx, repo, otherAssay)
+	assert.NoError(err, "different assay must succeed")
+	assert.Equal(int64(3), groupRank(t, fourth))
+
+	// Empty assay does not collide with populated assay.
+	noAssay := F.Pipe1(withEnv, phenotypeParamsL.Assay.Set(""))
+	fifth, err := createPhenotype(ctx, repo, noAssay)
+	assert.NoError(err, "empty assay must not collide with populated assay")
+	assert.Equal(int64(4), groupRank(t, fifth))
+
+	// Populated environment does not collide with an earlier empty-environment group.
+	reverseEntry := "DBS0235510"
+	_, err = createPhenotype(ctx, repo, phenotypeParams(reverseEntry, phenoTerm, phenoPubmed))
+	assert.NoError(err)
+	reverseWithEnv := F.Pipe1(
+		phenotypeParams(reverseEntry, phenoTerm, phenoPubmed),
+		phenotypeParamsL.Environment.Set(phenoEnvTerm),
+	)
+	_, err = createPhenotype(ctx, repo, reverseWithEnv)
+	assert.NoError(err, "populated environment must not collide with earlier empty environment")
+
+	// Same key with a different note is still a duplicate and names env and assay.
+	diffNote := F.Pipe1(withEnv, phenotypeParamsL.Note.Set("completely different note"))
+	_, err = createPhenotype(ctx, repo, diffNote)
+	assert.Error(err)
+	assert.True(repository.IsPhenotypeExists(err))
+	assert.Contains(err.Error(), phenoEnvTerm)
+	assert.Contains(err.Error(), phenoAssayTerm)
+
+	// Same key with an empty note is also a duplicate.
+	emptyNote := F.Pipe1(withEnv, phenotypeParamsL.Note.Set(""))
+	_, err = createPhenotype(ctx, repo, emptyNote)
+	assert.Error(err)
+	assert.True(repository.IsPhenotypeExists(err))
+
+	// Exact duplicate of the empty-environment row fails too.
+	_, err = createPhenotype(ctx, repo, noEnv)
+	assert.Error(err)
+	assert.True(repository.IsPhenotypeExists(err))
+	assert.NotContains(err.Error(), "environment")
+	assert.Contains(err.Error(), phenoAssayTerm)
 }
 
 func TestCreatePhenotypeRecreateAfterSoftDelete(t *testing.T) {

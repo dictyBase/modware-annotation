@@ -364,13 +364,17 @@ func MakeCreatePhenotypeParamsRefPrisms() CreatePhenotypeParamsRefPrisms {
 // [lenses]: __lens.Lens
 type PhenotypeExistsErrorLenses struct {
 	// mandatory fields
-	EntryID   __lens.Lens[PhenotypeExistsError, string]
-	Phenotype __lens.Lens[PhenotypeExistsError, string]
-	PubmedID  __lens.Lens[PhenotypeExistsError, string]
+	EntryID     __lens.Lens[PhenotypeExistsError, string]
+	Phenotype   __lens.Lens[PhenotypeExistsError, string]
+	PubmedID    __lens.Lens[PhenotypeExistsError, string]
+	Environment __lens.Lens[PhenotypeExistsError, string]
+	Assay       __lens.Lens[PhenotypeExistsError, string]
 	// optional fields
-	EntryIDO   __lens_option.LensO[PhenotypeExistsError, string]
-	PhenotypeO __lens_option.LensO[PhenotypeExistsError, string]
-	PubmedIDO  __lens_option.LensO[PhenotypeExistsError, string]
+	EntryIDO     __lens_option.LensO[PhenotypeExistsError, string]
+	PhenotypeO   __lens_option.LensO[PhenotypeExistsError, string]
+	PubmedIDO    __lens_option.LensO[PhenotypeExistsError, string]
+	EnvironmentO __lens_option.LensO[PhenotypeExistsError, string]
+	AssayO       __lens_option.LensO[PhenotypeExistsError, string]
 }
 
 // PhenotypeExistsErrorRefLenses provides [lenses] for accessing fields of [PhenotypeExistsError] via a reference to [PhenotypeExistsError]
@@ -378,31 +382,39 @@ type PhenotypeExistsErrorLenses struct {
 // [lenses]: __lens.Lens
 type PhenotypeExistsErrorRefLenses struct {
 	// mandatory fields
-	EntryID   __lens.Lens[*PhenotypeExistsError, string]
-	Phenotype __lens.Lens[*PhenotypeExistsError, string]
-	PubmedID  __lens.Lens[*PhenotypeExistsError, string]
+	EntryID     __lens.Lens[*PhenotypeExistsError, string]
+	Phenotype   __lens.Lens[*PhenotypeExistsError, string]
+	PubmedID    __lens.Lens[*PhenotypeExistsError, string]
+	Environment __lens.Lens[*PhenotypeExistsError, string]
+	Assay       __lens.Lens[*PhenotypeExistsError, string]
 	// optional fields
-	EntryIDO   __lens_option.LensO[*PhenotypeExistsError, string]
-	PhenotypeO __lens_option.LensO[*PhenotypeExistsError, string]
-	PubmedIDO  __lens_option.LensO[*PhenotypeExistsError, string]
+	EntryIDO     __lens_option.LensO[*PhenotypeExistsError, string]
+	PhenotypeO   __lens_option.LensO[*PhenotypeExistsError, string]
+	PubmedIDO    __lens_option.LensO[*PhenotypeExistsError, string]
+	EnvironmentO __lens_option.LensO[*PhenotypeExistsError, string]
+	AssayO       __lens_option.LensO[*PhenotypeExistsError, string]
 }
 
 // PhenotypeExistsErrorPrisms provides [prisms] for accessing fields of [PhenotypeExistsError]
 //
 // [prisms]: __prism.Prism
 type PhenotypeExistsErrorPrisms struct {
-	EntryID   __prism.Prism[PhenotypeExistsError, string]
-	Phenotype __prism.Prism[PhenotypeExistsError, string]
-	PubmedID  __prism.Prism[PhenotypeExistsError, string]
+	EntryID     __prism.Prism[PhenotypeExistsError, string]
+	Phenotype   __prism.Prism[PhenotypeExistsError, string]
+	PubmedID    __prism.Prism[PhenotypeExistsError, string]
+	Environment __prism.Prism[PhenotypeExistsError, string]
+	Assay       __prism.Prism[PhenotypeExistsError, string]
 }
 
 // PhenotypeExistsErrorRefPrisms provides [prisms] for accessing fields of [PhenotypeExistsError] via a reference to [PhenotypeExistsError]
 //
 // [prisms]: __prism.Prism
 type PhenotypeExistsErrorRefPrisms struct {
-	EntryID   __prism.Prism[*PhenotypeExistsError, string]
-	Phenotype __prism.Prism[*PhenotypeExistsError, string]
-	PubmedID  __prism.Prism[*PhenotypeExistsError, string]
+	EntryID     __prism.Prism[*PhenotypeExistsError, string]
+	Phenotype   __prism.Prism[*PhenotypeExistsError, string]
+	PubmedID    __prism.Prism[*PhenotypeExistsError, string]
+	Environment __prism.Prism[*PhenotypeExistsError, string]
+	Assay       __prism.Prism[*PhenotypeExistsError, string]
 }
 
 // MakePhenotypeExistsErrorLenses creates a new [PhenotypeExistsErrorLenses] with [lenses] for all fields
@@ -425,19 +437,35 @@ func MakePhenotypeExistsErrorLenses() PhenotypeExistsErrorLenses {
 		func(s PhenotypeExistsError, v string) PhenotypeExistsError { s.PubmedID = v; return s },
 		"PhenotypeExistsError.PubmedID",
 	)
+	lensEnvironment := __lens.MakeLensWithName(
+		func(s PhenotypeExistsError) string { return s.Environment },
+		func(s PhenotypeExistsError, v string) PhenotypeExistsError { s.Environment = v; return s },
+		"PhenotypeExistsError.Environment",
+	)
+	lensAssay := __lens.MakeLensWithName(
+		func(s PhenotypeExistsError) string { return s.Assay },
+		func(s PhenotypeExistsError, v string) PhenotypeExistsError { s.Assay = v; return s },
+		"PhenotypeExistsError.Assay",
+	)
 	// optional lenses
 	lensEntryIDO := __lens_option.FromIso[PhenotypeExistsError](__iso_option.FromZero[string]())(lensEntryID)
 	lensPhenotypeO := __lens_option.FromIso[PhenotypeExistsError](__iso_option.FromZero[string]())(lensPhenotype)
 	lensPubmedIDO := __lens_option.FromIso[PhenotypeExistsError](__iso_option.FromZero[string]())(lensPubmedID)
+	lensEnvironmentO := __lens_option.FromIso[PhenotypeExistsError](__iso_option.FromZero[string]())(lensEnvironment)
+	lensAssayO := __lens_option.FromIso[PhenotypeExistsError](__iso_option.FromZero[string]())(lensAssay)
 	return PhenotypeExistsErrorLenses{
 		// mandatory lenses
-		EntryID:   lensEntryID,
-		Phenotype: lensPhenotype,
-		PubmedID:  lensPubmedID,
+		EntryID:     lensEntryID,
+		Phenotype:   lensPhenotype,
+		PubmedID:    lensPubmedID,
+		Environment: lensEnvironment,
+		Assay:       lensAssay,
 		// optional lenses
-		EntryIDO:   lensEntryIDO,
-		PhenotypeO: lensPhenotypeO,
-		PubmedIDO:  lensPubmedIDO,
+		EntryIDO:     lensEntryIDO,
+		PhenotypeO:   lensPhenotypeO,
+		PubmedIDO:    lensPubmedIDO,
+		EnvironmentO: lensEnvironmentO,
+		AssayO:       lensAssayO,
 	}
 }
 
@@ -461,19 +489,35 @@ func MakePhenotypeExistsErrorRefLenses() PhenotypeExistsErrorRefLenses {
 		func(s *PhenotypeExistsError, v string) *PhenotypeExistsError { s.PubmedID = v; return s },
 		"(*PhenotypeExistsError).PubmedID",
 	)
+	lensEnvironment := __lens.MakeLensStrictWithName(
+		func(s *PhenotypeExistsError) string { return s.Environment },
+		func(s *PhenotypeExistsError, v string) *PhenotypeExistsError { s.Environment = v; return s },
+		"(*PhenotypeExistsError).Environment",
+	)
+	lensAssay := __lens.MakeLensStrictWithName(
+		func(s *PhenotypeExistsError) string { return s.Assay },
+		func(s *PhenotypeExistsError, v string) *PhenotypeExistsError { s.Assay = v; return s },
+		"(*PhenotypeExistsError).Assay",
+	)
 	// optional lenses
 	lensEntryIDO := __lens_option.FromIso[*PhenotypeExistsError](__iso_option.FromZero[string]())(lensEntryID)
 	lensPhenotypeO := __lens_option.FromIso[*PhenotypeExistsError](__iso_option.FromZero[string]())(lensPhenotype)
 	lensPubmedIDO := __lens_option.FromIso[*PhenotypeExistsError](__iso_option.FromZero[string]())(lensPubmedID)
+	lensEnvironmentO := __lens_option.FromIso[*PhenotypeExistsError](__iso_option.FromZero[string]())(lensEnvironment)
+	lensAssayO := __lens_option.FromIso[*PhenotypeExistsError](__iso_option.FromZero[string]())(lensAssay)
 	return PhenotypeExistsErrorRefLenses{
 		// mandatory lenses
-		EntryID:   lensEntryID,
-		Phenotype: lensPhenotype,
-		PubmedID:  lensPubmedID,
+		EntryID:     lensEntryID,
+		Phenotype:   lensPhenotype,
+		PubmedID:    lensPubmedID,
+		Environment: lensEnvironment,
+		Assay:       lensAssay,
 		// optional lenses
-		EntryIDO:   lensEntryIDO,
-		PhenotypeO: lensPhenotypeO,
-		PubmedIDO:  lensPubmedIDO,
+		EntryIDO:     lensEntryIDO,
+		PhenotypeO:   lensPhenotypeO,
+		PubmedIDO:    lensPubmedIDO,
+		EnvironmentO: lensEnvironmentO,
+		AssayO:       lensAssayO,
 	}
 }
 
@@ -505,10 +549,28 @@ func MakePhenotypeExistsErrorPrisms() PhenotypeExistsErrorPrisms {
 		},
 		"PhenotypeExistsError.PubmedID",
 	)
+	_fromNonZeroEnvironment := __option.FromNonZero[string]()
+	_prismEnvironment := __prism.MakePrismWithName(
+		func(s PhenotypeExistsError) __option.Option[string] { return _fromNonZeroEnvironment(s.Environment) },
+		func(v string) PhenotypeExistsError {
+			return PhenotypeExistsError{Environment: v}
+		},
+		"PhenotypeExistsError.Environment",
+	)
+	_fromNonZeroAssay := __option.FromNonZero[string]()
+	_prismAssay := __prism.MakePrismWithName(
+		func(s PhenotypeExistsError) __option.Option[string] { return _fromNonZeroAssay(s.Assay) },
+		func(v string) PhenotypeExistsError {
+			return PhenotypeExistsError{Assay: v}
+		},
+		"PhenotypeExistsError.Assay",
+	)
 	return PhenotypeExistsErrorPrisms{
-		EntryID:   _prismEntryID,
-		Phenotype: _prismPhenotype,
-		PubmedID:  _prismPubmedID,
+		EntryID:     _prismEntryID,
+		Phenotype:   _prismPhenotype,
+		PubmedID:    _prismPubmedID,
+		Environment: _prismEnvironment,
+		Assay:       _prismAssay,
 	}
 }
 
@@ -540,9 +602,27 @@ func MakePhenotypeExistsErrorRefPrisms() PhenotypeExistsErrorRefPrisms {
 		},
 		"PhenotypeExistsError.PubmedID",
 	)
+	_fromNonZeroEnvironment := __option.FromNonZero[string]()
+	_prismEnvironment := __prism.MakePrismWithName(
+		func(s *PhenotypeExistsError) __option.Option[string] { return _fromNonZeroEnvironment(s.Environment) },
+		func(v string) *PhenotypeExistsError {
+			return &PhenotypeExistsError{Environment: v}
+		},
+		"PhenotypeExistsError.Environment",
+	)
+	_fromNonZeroAssay := __option.FromNonZero[string]()
+	_prismAssay := __prism.MakePrismWithName(
+		func(s *PhenotypeExistsError) __option.Option[string] { return _fromNonZeroAssay(s.Assay) },
+		func(v string) *PhenotypeExistsError {
+			return &PhenotypeExistsError{Assay: v}
+		},
+		"PhenotypeExistsError.Assay",
+	)
 	return PhenotypeExistsErrorRefPrisms{
-		EntryID:   _prismEntryID,
-		Phenotype: _prismPhenotype,
-		PubmedID:  _prismPubmedID,
+		EntryID:     _prismEntryID,
+		Phenotype:   _prismPhenotype,
+		PubmedID:    _prismPubmedID,
+		Environment: _prismEnvironment,
+		Assay:       _prismAssay,
 	}
 }

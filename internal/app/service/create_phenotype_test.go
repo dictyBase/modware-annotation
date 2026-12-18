@@ -240,7 +240,13 @@ func TestCreatePhenotypeMapsRepositoryErrors(t *testing.T) {
 		code codes.Code
 	}{
 		"exists": {
-			repository.NewPhenotypeExistsError("DBS0235507", "DDPHENO_0001192", "17659086"),
+			repository.NewPhenotypeExistsError(repository.CreatePhenotypeParams{
+				EntryID:     "DBS0235507",
+				Phenotype:   "DDPHENO_0001192",
+				PubmedID:    "17659086",
+				Environment: "DDENVIR_0000016",
+				Assay:       "DDASSAY_0000047",
+			}),
 			codes.AlreadyExists,
 		},
 		"unknown term": {

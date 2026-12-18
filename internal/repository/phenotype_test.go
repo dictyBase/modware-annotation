@@ -14,14 +14,55 @@ import (
 func TestPhenotypeExistsError(t *testing.T) {
 	t.Parallel()
 	assert := require.New(t)
-	err := repository.NewPhenotypeExistsError("DBS0235507", "DDPHENO_0001192", "17659086")
-	assert.Equal(
-		"phenotype DDPHENO_0001192 with pubmed id 17659086 already exists for entry DBS0235507",
-		err.Error(),
+	pl := repository.MakeCreatePhenotypeParamsLenses()
+	base := F.Pipe3(
+		repository.CreatePhenotypeParams{},
+		pl.EntryID.Set("DBS0235507"),
+		pl.Phenotype.Set("DDPHENO_0001192"),
+		pl.PubmedID.Set("17659086"),
 	)
-	assert.True(repository.IsPhenotypeExists(err))
-	assert.True(repository.IsPhenotypeExists(fmt.Errorf("wrap: %w", err)))
-	assert.True(repository.IsPhenotypeExists(fperrors.OnError("outer")(err)))
+	cases := []struct {
+		name   string
+		params repository.CreatePhenotypeParams
+		want   string
+	}{
+		{
+			name:   "minimal",
+			params: base,
+			want:   "phenotype DDPHENO_0001192 with pubmed id 17659086 already exists for entry DBS0235507",
+		},
+		{
+			name:   "with environment",
+			params: F.Pipe1(base, pl.Environment.Set("DDENVIR_0000016")),
+			want:   "phenotype DDPHENO_0001192 with pubmed id 17659086, environment DDENVIR_0000016 already exists for entry DBS0235507",
+		},
+		{
+			name:   "with assay",
+			params: F.Pipe1(base, pl.Assay.Set("DDASSAY_0000047")),
+			want:   "phenotype DDPHENO_0001192 with pubmed id 17659086, assay DDASSAY_0000047 already exists for entry DBS0235507",
+		},
+		{
+			name: "with environment and assay",
+			params: F.Pipe2(
+				base,
+				pl.Environment.Set("DDENVIR_0000016"),
+				pl.Assay.Set("DDASSAY_0000047"),
+			),
+			want: "phenotype DDPHENO_0001192 with pubmed id 17659086, " +
+				"environment DDENVIR_0000016, assay DDASSAY_0000047 " +
+				"already exists for entry DBS0235507",
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			err := repository.NewPhenotypeExistsError(tc.params)
+			assert.Equal(tc.want, err.Error())
+			assert.True(repository.IsPhenotypeExists(err))
+			assert.True(repository.IsPhenotypeExists(fmt.Errorf("wrap: %w", err)))
+			assert.True(repository.IsPhenotypeExists(fperrors.OnError("outer")(err)))
+		})
+	}
 	assert.False(repository.IsPhenotypeExists(errors.New("boom")))
 }
 
