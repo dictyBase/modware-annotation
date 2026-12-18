@@ -355,7 +355,7 @@ func TestCreatePhenotypeDuplicateIncludesEnvironmentAndAssay(t *testing.T) {
 	assert, repo := setUpCreatePhenotype(t)
 	ctx := context.Background()
 
-	// Row 1 with environment and assay; row 2 with empty environment (cpnC- case).
+	// First phenotype annotation has environment and assay; the next has no environment (cpnC- case).
 	withEnv := fullPhenotypeParams(phenoEntry, "SibA expression in vegetative stage")
 	first, err := createPhenotype(ctx, repo, withEnv)
 	assert.NoError(err)
@@ -413,7 +413,7 @@ func TestCreatePhenotypeDuplicateIncludesEnvironmentAndAssay(t *testing.T) {
 	assert.Error(err)
 	assert.True(repository.IsPhenotypeExists(err))
 
-	// Exact duplicate of the empty-environment row fails too.
+	// Exact duplicate of the empty-environment phenotype annotation fails too.
 	_, err = createPhenotype(ctx, repo, noEnv)
 	assert.Error(err)
 	assert.True(repository.IsPhenotypeExists(err))
