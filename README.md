@@ -369,8 +369,8 @@ The client does not send a rank.
 | `note` | No | The service trims whitespace and skips an empty note. | A `public note` annotation |
 | `created_by` | Yes | A valid email | The `created_by` of each member |
 
-The service rejects a second active phenotype with the same `entry_id`, `phenotype`, `pubmed_id`, `environment`, and `assay`.
-An empty `environment` or `assay` matches only an empty value.
+The service rejects a **Duplicate Phenotype Annotation** with the same `entry_id`, `phenotype`, `pubmed_id`, `environment`, and `assay`.
+An empty `environment` or `assay` is equal only to an empty value.
 The service ignores `note` during the duplicate check.
 After the commit, the service publishes the new `TaggedAnnotationGroup` as JSON on `AnnotationService.CreatePhenotype`.
 To get a term ID from a label, call `GetAnnotationTag`.
